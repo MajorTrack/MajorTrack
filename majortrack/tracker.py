@@ -16,10 +16,14 @@ except ImportError:
 from datetime import timedelta
 
 from .lazylist import lazy_list
+from .logger import get_logger
 from .similarities import group_similarity_fraction, group_similarity_jaccard
 
 from colorseq import DistinctColors
 from pyalluv import AlluvialPlot, Cluster, Flux
+
+
+logger = get_logger()
 
 
 class MajorTrack(object):
@@ -718,6 +722,15 @@ class MajorTrack(object):
         _union_prev = not kwargs.get('single_prev', False)
         self._prev_grouping = self.clusterings[idx_prev]
         self._next_grouping = self.clusterings[idx_next]
+        if not self._prev_grouping or not self._next_grouping:
+            logger.warning(
+                "Empty clustering snapshot between slices %d and %d "
+                "(groups: %d, %d); no matches possible.",
+                idx_prev,
+                idx_next,
+                len(self._prev_grouping),
+                len(self._next_grouping),
+                )
         # todo: this is still from the TimeSeriesData
         # else:
         #     self._prev_graph = self.graphs[idx_prev]
