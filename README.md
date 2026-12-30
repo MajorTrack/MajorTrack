@@ -1,5 +1,5 @@
 <div align="center">
-<img src="https://raw.githubusercontent.com/MajorTrack/MajorTrack/main/docs/_static/history.png" alt="MajorTrack illustration" width="600">
+<img src="https://raw.githubusercontent.com/MajorTrack/.github/main/static/logo/majortrack.svg" alt="MajorTrack illustration" width="200">
 </div>
 <!-- header-start -->
 <div align="center">
