@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jonas I. Liechti <j-i-l@t4d.ch>
 #
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 from setuptools import setup
 
 
@@ -32,7 +32,7 @@ setup(
         url='https://github.com/j-i-l/majortrack',
         author='Jonas I. Liechti [aut, cre]',
         author_email='jonas.i.liechti@gmail.com',
-        license='GPL-3',
+        license='MIT',
         packages=['majortrack'],
         install_requires=[
             "matplotlib",
