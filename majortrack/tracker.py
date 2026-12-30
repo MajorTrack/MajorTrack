@@ -821,6 +821,11 @@ class MajorTrack(object):
             Description
 
         """
+        if not from_grouping or not to_grouping:
+            return {
+                i: ([], None)
+                for i in range(len(from_grouping))
+                }
         matchup = {}
         for i in range(len(from_grouping)):
             max_sim = max(
