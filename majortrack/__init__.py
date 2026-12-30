@@ -9,4 +9,5 @@ presented in the paper by :cite:`liechti2019time`.
 """
 
 
+from .logger import configure_logging, get_logger
 from .tracker import MajorTrack
