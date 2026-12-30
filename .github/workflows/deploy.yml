@@ -1,0 +1,102 @@
+# SPDX-FileCopyrightText: 2026 Jonas I. Liechti <j-i-l@t4d.ch>
+#
+# SPDX-License-Identifier: MIT
+
+name: Deployment Smoke Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - main
+
+env:
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  smoke-test:
+    if: github.event.pull_request.draft == false
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container || '' }}
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            os: ubuntu
+            badge-label: Ubuntu
+            container: ""
+          - runner: ubuntu-latest
+            os: fedora
+            badge-label: Fedora
+            container: fedora:latest
+          - runner: macos-latest
+            os: macos
+            badge-label: macOS
+            container: ""
+          - runner: windows-latest
+            os: windows
+            badge-label: Windows
+            container: ""
+      fail-fast: false
+    steps:
+    - name: Install system dependencies (Fedora)
+      if: matrix.os == 'fedora'
+      run: |
+        dnf install -y python3 python3-pip python3-devel gcc gcc-c++ gdal gdal-devel git git-lfs
+
+    - uses: actions/checkout@v5
+      with:
+        lfs: 'true'
+        submodules: recursive
+
+    - name: Set up Python ${{ env.PYTHON_VERSION }}
+      if: matrix.os != 'fedora'
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Install
+      shell: bash
+      run: |
+        git config --global --add safe.directory '*'
+        python3 -m venv .venv
+        # Windows venv uses Scripts/, Unix uses bin/
+        if [[ -f .venv/bin/activate ]]; then
+          source .venv/bin/activate
+        else
+          source .venv/Scripts/activate
+        fi
+        python -m pip install --upgrade pip
+        pip install .
+
+    - name: Smoke test
+      shell: bash
+      run: |
+        # Windows venv uses Scripts/, Unix uses bin/
+        if [[ -f .venv/bin/activate ]]; then
+          source .venv/bin/activate
+        else
+          source .venv/Scripts/activate
+        fi
+        python -c "
+        import numpy as np
+        import majortrack as mt
+
+        print('Smoke test passed')
+        "
+
+    # Update OS badge in gist (only on push to main)
+    - name: Update ${{ matrix.badge-label }} status badge
+      if: always() && github.ref == 'refs/heads/main'
+      # pinned to v1.9.0
+      uses: schneegans/dynamic-badges-action@28b0fa8bdeb46170ac397105ece0c1fe58f68910
+      with:
+        auth: ${{ secrets.GIST_SECRET }}
+        gistID: ${{ vars.STATUS_GIST_ID }}
+        filename: deploy-${{ matrix.os }}.json
+        label: ${{ matrix.badge-label }}
+        message: ${{ job.status == 'success' && 'passing' || 'failing' }}
+        color: ${{ job.status == 'success' && 'brightgreen' || 'red' }}
