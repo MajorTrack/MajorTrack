@@ -1,6 +1,3 @@
-# MajorTrack
-
-
 <div align="center">
 <img src="https://raw.githubusercontent.com/MajorTrack/MajorTrack/main/docs/_static/history.png" alt="MajorTrack illustration" width="600">
 </div>
